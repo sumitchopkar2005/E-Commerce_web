@@ -14,33 +14,40 @@ export const useAuthStore = create(
       
       // Initialize auth state listener
       initializeAuth: () => {
-        const unsubscribe = onAuthStateChange((user) => {
-          if (user) {
-            // User is signed in
-            const userData = {
-              uid: user.uid,
-              email: user.email,
-              displayName: user.displayName,
-              photoURL: user.photoURL,
-              emailVerified: user.emailVerified
+        try {
+          const unsubscribe = onAuthStateChange((user) => {
+            if (user) {
+              // User is signed in
+              const userData = {
+                uid: user.uid,
+                email: user.email,
+                displayName: user.displayName,
+                photoURL: user.photoURL,
+                emailVerified: user.emailVerified
+              }
+              set({ 
+                user: userData, 
+                token: user.accessToken || 'auth_token_' + Date.now(),
+                isAuthenticated: true,
+                loading: false 
+              })
+            } else {
+              // User is signed out
+              set({ 
+                user: null, 
+                token: null, 
+                isAuthenticated: false,
+                loading: false 
+              })
             }
-            set({ 
-              user: userData, 
-              token: user.accessToken || 'auth_token_' + Date.now(),
-              isAuthenticated: true,
-              loading: false 
-            })
-          } else {
-            // User is signed out
-            set({ 
-              user: null, 
-              token: null, 
-              isAuthenticated: false,
-              loading: false 
-            })
-          }
-        })
-        return unsubscribe
+          })
+          return unsubscribe
+        } catch (error) {
+          console.warn('Auth initialization failed, continuing without authentication:', error)
+          // Set loading to false so the app can continue
+          set({ loading: false })
+          return () => {} // Return empty cleanup function
+        }
       },
       
       // Google Sign In

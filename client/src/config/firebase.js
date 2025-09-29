@@ -11,14 +11,26 @@ const firebaseConfig = {
   appId: import.meta.env.VITE_FIREBASE_APP_ID
 }
 
-// Check if Firebase config is available
+// Check if Firebase config is available and valid
 const isFirebaseConfigured = Object.values(firebaseConfig).every(value => 
-  value && value !== 'your_firebase_api_key_here' && !value.includes('your_')
+  value && 
+  value !== 'your_firebase_api_key_here' && 
+  !value.includes('your_') &&
+  value !== 'undefined' &&
+  typeof value === 'string' &&
+  value.trim().length > 0
 )
 
 let app = null
 let auth = null
 let googleProvider = null
+
+// Log Firebase configuration status
+console.log('Firebase Configuration Status:', isFirebaseConfigured)
+if (!isFirebaseConfigured) {
+  console.warn('Firebase is not configured. Authentication features will be disabled.')
+  console.log('Please check your .env.local file and update the Firebase configuration.')
+}
 
 if (isFirebaseConfigured) {
   try {

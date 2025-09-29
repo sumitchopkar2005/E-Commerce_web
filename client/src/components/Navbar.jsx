@@ -2,11 +2,13 @@ import { useState } from 'react'
 import { Link, useNavigate } from 'react-router-dom'
 import { ShoppingBag, User, Menu, X, Search, Heart } from 'lucide-react'
 import { useAuthStore, useCartStore, useUIStore } from '../store/useStore'
+import { useFavorites } from '../contexts/FavoritesContext'
 
 const Navbar = () => {
   const navigate = useNavigate()
   const { user, isAuthenticated, logout } = useAuthStore()
   const { itemCount } = useCartStore()
+  const { favoritesCount } = useFavorites()
   const { isMenuOpen, toggleMenu, closeMenu, searchQuery, setSearchQuery } = useUIStore()
   
   const [isProfileOpen, setIsProfileOpen] = useState(false)
@@ -28,9 +30,9 @@ const Navbar = () => {
   return (
     <nav className="bg-white shadow-lg fixed top-0 left-0 right-0 z-50">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-        <div className="flex justify-between h-16">
+        <div className="flex justify-between items-center h-16">
           {/* Logo */}
-          <div className="flex items-center">
+          <div className="flex items-center flex-shrink-0">
             <Link to="/" className="flex items-center space-x-2">
               <div className="hero-gradient text-white p-2 rounded-lg">
                 <ShoppingBag className="h-6 w-6" />
@@ -40,37 +42,40 @@ const Navbar = () => {
           </div>
 
           {/* Desktop Navigation */}
-          <div className="hidden md:flex items-center space-x-8">
-            <Link to="/" className="text-gray-700 hover:text-blue-600 font-medium">
+          <div className="hidden lg:flex items-center space-x-6 flex-1 justify-center">
+            <Link to="/" className="text-gray-700 hover:text-blue-600 font-medium px-3 py-2 rounded-md transition-colors">
               Home
             </Link>
-            <Link to="/products" className="text-gray-700 hover:text-blue-600 font-medium">
+            <Link to="/products" className="text-gray-700 hover:text-blue-600 font-medium px-3 py-2 rounded-md transition-colors">
               Products
             </Link>
-            <Link to="/" className="text-gray-700 hover:text-blue-600 font-medium">
+            <Link to="/billbook-templates" className="text-blue-600 hover:text-blue-800 font-medium px-3 py-2 rounded-md transition-colors bg-blue-50">
+              Billbooks
+            </Link>
+            <Link to="/categories" className="text-gray-700 hover:text-blue-600 font-medium px-3 py-2 rounded-md transition-colors">
               Categories
             </Link>
-            <Link to="/" className="text-gray-700 hover:text-blue-600 font-medium">
+            <Link to="/about" className="text-gray-700 hover:text-blue-600 font-medium px-3 py-2 rounded-md transition-colors">
               About
             </Link>
           </div>
 
           {/* Search Bar */}
-          <div className="hidden md:flex items-center flex-1 max-w-lg mx-8">
-            <form onSubmit={handleSearch} className="w-full relative">
+          <div className="hidden md:flex items-center flex-shrink-0 ml-4">
+            <form onSubmit={handleSearch} className="relative">
               <input
                 type="text"
                 placeholder="Search products..."
                 value={searchQuery}
                 onChange={(e) => setSearchQuery(e.target.value)}
-                className="w-full pl-10 pr-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent"
+                className="w-64 pl-10 pr-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent text-sm"
               />
-              <Search className="absolute left-3 top-2.5 h-5 w-5 text-gray-400" />
+              <Search className="absolute left-3 top-2.5 h-4 w-4 text-gray-400" />
             </form>
           </div>
 
           {/* Right Side Icons */}
-          <div className="flex items-center space-x-4">
+          <div className="flex items-center space-x-3 flex-shrink-0 ml-4">
             {/* Wishlist */}
             <button className="text-gray-700 hover:text-red-500 relative">
               <Heart className="h-6 w-6" />
@@ -134,6 +139,13 @@ const Navbar = () => {
                         onClick={() => setIsProfileOpen(false)}
                       >
                         Profile
+                      </Link>
+                      <Link
+                        to="/favorites"
+                        className="block px-4 py-2 text-sm text-gray-700 hover:bg-gray-100"
+                        onClick={() => setIsProfileOpen(false)}
+                      >
+                        Favorites ({favoritesCount})
                       </Link>
                       <Link
                         to="/orders"
@@ -203,14 +215,15 @@ const Navbar = () => {
                 Products
               </Link>
               <Link
-                to="/"
-                className="block px-3 py-2 text-base font-medium text-gray-700 hover:text-blue-600"
+                to="/favorites"
+                className="flex items-center px-3 py-2 text-base font-medium text-gray-700 hover:text-red-500"
                 onClick={closeMenu}
               >
-                Categories
+                <Heart className="h-5 w-5 mr-2" />
+                Favorites {favoritesCount > 0 && `(${favoritesCount})`}
               </Link>
               <Link
-                to="/"
+                to="/about"
                 className="block px-3 py-2 text-base font-medium text-gray-700 hover:text-blue-600"
                 onClick={closeMenu}
               >

@@ -1,7 +1,8 @@
 import { useState, useEffect } from 'react'
 import { Link, useSearchParams, useNavigate } from 'react-router-dom'
-import { Filter, Grid, List, Star, ShoppingBag, Search } from 'lucide-react'
+import { Filter, Grid, List, Star, ShoppingBag, Search, Heart } from 'lucide-react'
 import { useCartStore, useAuthStore } from '../store/useStore'
+import { useFavorites } from '../contexts/FavoritesContext'
 import { getAllProducts, getProductsByCategory, categories, searchProducts } from '../data/products'
 import toast from 'react-hot-toast'
 
@@ -10,6 +11,7 @@ const Products = () => {
   const navigate = useNavigate()
   const { addItem } = useCartStore()
   const { isAuthenticated } = useAuthStore()
+  const { toggleFavorite, isFavorite } = useFavorites()
   const [viewMode, setViewMode] = useState('grid')
   const [sortBy, setSortBy] = useState('name')
   const [selectedCategory, setSelectedCategory] = useState('all')
@@ -257,7 +259,7 @@ const Products = () => {
         </div>
 
         {/* Products Grid/List */}
-        <div className="lg:col-span-3">
+        <div className="lg:col-span-3 products-container">
           {paginatedProducts.length === 0 ? (
             <div className="text-center py-12">
               <p className="text-gray-500 text-lg">No products found matching your criteria.</p>
@@ -276,7 +278,7 @@ const Products = () => {
             <>
               <div className={
                 viewMode === 'grid' 
-                  ? 'product-grid' 
+                  ? 'product-grid grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-2 xl:grid-cols-3 gap-6' 
                   : 'space-y-4'
               }>
                 {paginatedProducts.map(product => (
@@ -284,7 +286,7 @@ const Products = () => {
                     key={product.id}
                     className={
                       viewMode === 'grid'
-                        ? 'card group'
+                        ? 'card group w-full'
                         : 'card group flex'
                     }
                   >
@@ -297,8 +299,20 @@ const Products = () => {
                             alt={product.name}
                             className="w-full h-48 object-cover group-hover:scale-105 transition-transform duration-300"
                           />
+                          <button
+                            onClick={() => toggleFavorite(product)}
+                            className="absolute top-2 right-2 p-2 bg-white/80 backdrop-blur rounded-full hover:bg-white transition-colors"
+                          >
+                            <Heart 
+                              className={`h-4 w-4 transition-colors ${
+                                isFavorite(product.id) 
+                                  ? 'text-red-500 fill-red-500' 
+                                  : 'text-gray-600 hover:text-red-500'
+                              }`} 
+                            />
+                          </button>
                           {product.originalPrice > product.price && (
-                            <div className="absolute top-2 right-2 bg-red-500 text-white px-2 py-1 rounded text-sm font-semibold">
+                            <div className="absolute top-2 left-2 bg-red-500 text-white px-2 py-1 rounded text-sm font-semibold">
                               Sale
                             </div>
                           )}
@@ -394,6 +408,20 @@ const Products = () => {
                               </div>
                             </div>
                             <div className="flex flex-col space-y-2 ml-4">
+                              <button
+                                onClick={() => toggleFavorite(product)}
+                                className={`p-2 rounded-lg transition-colors ${
+                                  isFavorite(product.id)
+                                    ? 'bg-red-100 text-red-600'
+                                    : 'bg-gray-100 text-gray-600 hover:bg-red-100 hover:text-red-600'
+                                }`}
+                              >
+                                <Heart 
+                                  className={`h-4 w-4 ${
+                                    isFavorite(product.id) ? 'fill-current' : ''
+                                  }`} 
+                                />
+                              </button>
                               <Link
                                 to={`/products/${product.id}`}
                                 className="bg-gray-200 text-gray-800 py-2 px-4 rounded-lg text-center font-semibold hover:bg-gray-300 transition-colors whitespace-nowrap"
